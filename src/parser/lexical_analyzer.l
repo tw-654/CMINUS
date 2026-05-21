@@ -86,7 +86,11 @@ float                               pass_node("TYPE: float", lines);return TYPE;
 0           |
 [1-9][0-9]* |
 0[0-7]+     |
-0[xX][0-9a-fA-F]+                   RETURN_INT(INT);
+0[xX][0-9a-fA-F]+                   {
+                                        long val = strtol(yytext, NULL, 0);
+                                        pass_int_node("INT", lines, (int)val);
+                                        return INT;
+                                    }
      
 [0-9]+\.[0-9]+          |
 \.[0-9]+[eE][+-]?[0-9]+ |

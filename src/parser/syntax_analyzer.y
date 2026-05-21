@@ -371,14 +371,24 @@ syntax_tree_node *node(const char *name, int children_num, ...) {
         va_list ap;
         va_start(ap, children_num);
         int line = 0x7fffffff;
+        int valid_children = 0;
         for (int i = 0; i < children_num; ++i) {
             child = va_arg(ap, syntax_tree_node *);
-            if (child && child->line < line) {
-                line = child->line;
+            if (child) {
+                if (child->line < line) {
+                    line = child->line;
+                }
+                syntax_tree_add_child(p, child);
+                valid_children++;
             }
-            syntax_tree_add_child(p, child);
         }
-        p->line = line;
+        if (valid_children == 0) {
+            // If all children are NULL, this node produces epsilon
+            child = new_syntax_tree_node("epsilon", 0);
+            syntax_tree_add_child(p, child);
+        } else {
+            p->line = line;
+        }
         va_end(ap);
     }
     return p;

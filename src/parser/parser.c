@@ -18,11 +18,17 @@ int main(int argc, char *argv[])
     // Call the syntax analyzer.
     int error_ = 0;
     tree = parse(input, &error_);
+    
+    // Only print syntax tree if there are no errors
     if (error_ == 0) {
         print_syntax_tree(stdout, tree);
     } else if (error_ == 2) {
+        // Unhandled syntax error caught by yyerror
         print_e("syntax error");
     }
+    // error_ == 1: lexical error (already printed by lexer)
+    // error_ == 3: syntax error (already printed by print_e in yacc rules)
+    
     del_syntax_tree(tree);
     return 0;
 }

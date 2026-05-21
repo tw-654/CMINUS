@@ -100,6 +100,17 @@ void print_syntax_tree_node(FILE * fout, syntax_tree_node * node, int level)
 	// check if "node" empty pointer
 	if (!node)	return;
 	
+	// Check if this node produces epsilon (has a single child named "epsilon")
+    int produces_epsilon = 0;
+    if (node->children_num == 1 && node->children[0] != NULL) {
+        produces_epsilon = (strcmp(node->children[0]->name, "epsilon") == 0);
+    }
+    
+    // If this is a syntax unit (non-terminal) that produces epsilon, don't print
+    if (node->value_type == NON_TYPE && node->children_num > 0 && produces_epsilon) {
+        return;
+    }
+	
 	// print myself
 	int i;
 	for (i = 0; i < level; i++) {
@@ -118,8 +129,14 @@ void print_syntax_tree_node(FILE * fout, syntax_tree_node * node, int level)
     } else if (node->value_type == FLOAT_TYPE) {
         fprintf(fout, "%s: %f\n", node->name, node->float_value);
     }
+	
+	// Print children (skip epsilon node)
 	for (i = 0; i < node->children_num; i++) {
-		print_syntax_tree_node(fout, node->children[i], level + 1);
+		syntax_tree_node *child = node->children[i];
+		if (child && strcmp(child->name, "epsilon") == 0) {
+			continue;
+		}
+		print_syntax_tree_node(fout, child, level + 1);
 	}
 }
 
